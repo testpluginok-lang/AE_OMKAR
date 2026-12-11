@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Steps: Shadow DOM</title>
+<style>
+  body{margin:0;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:#1b1f24;background:#f8f9fa}
+  header{background:#fff;border-bottom:1px solid #e1e4e8;padding:10px 16px}
+  header h1{font-size:16px;margin:0}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:14px}
+  .box{background:#fff;border:1px solid #e1e4e8;border-radius:8px;padding:14px 16px}
+  h2{font-size:15px;margin:0 0 4px}
+  .hint{color:#6b7280;font-size:12px;margin:0 0 10px}
+  #log{position:fixed;right:12px;bottom:12px;width:300px;max-height:35vh;overflow:auto;pointer-events:none;background:#1b1f24;color:#e5e7eb;font:12px/1.4 Consolas,monospace;border-radius:6px;padding:8px 10px;z-index:6}
+  code{background:#f1f3f5;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header><h1>All steps: Shadow DOM</h1></header>
+<main>
+<div class="box"><h2>How to use</h2>
+  <p class="hint">Each section's controls live inside an open shadow root. The host ids are stable (<code>#hClick</code>, <code>#hSet</code>, <code>#hGet</code>, <code>#hDrop</code>, <code>#hImg</code>, <code>#hUpload</code>, <code>#hCapture</code>, <code>#hTable</code>, <code>#hWindow</code>, <code>#hScroll</code>).
+  Use Switch to Shadow Host with the host id, then CSS selectors only. Section 9 is an iframe (<code>#frameSd</code>) whose document has its own shadow host <code>#sd-host</code>; section 8 nests a second host <code>#hInner</code> inside <code>#hTable</code>.</p></div>
+<div class="box"><h2>1. Web Click</h2><div id="hClick"></div></div>
+<div class="box"><h2>2. Web Set Value</h2><div id="hSet"></div></div>
+<div class="box"><h2>3. Web Get Value</h2><div id="hGet"></div></div>
+<div class="box"><h2>4. Web Drop Down Selection</h2><div id="hDrop"></div></div>
+<div class="box"><h2>5. Web Download Image</h2><div id="hImg"></div></div>
+<div class="box"><h2>6. Advanced Web File Upload</h2><div id="hUpload"></div></div>
+<div class="box"><h2>7. Capture element and Get Element Attribute</h2><div id="hCapture"></div></div>
+<div class="box"><h2>8. Web Loop Table / Iterate Table (table is inside <code>#hInner</code>, nested in <code>#hTable</code>)</h2><div id="hTable"></div></div>
+<div class="box"><h2>9. Web Switch Frame, then Switch to Shadow Host <code>#sd-host</code></h2>
+  <iframe id="frameSd" title="Payment frame" style="width:100%;height:110px;border:1px solid #e1e4e8;border-radius:6px"></iframe></div>
+<div class="box"><h2>10. Web Switch Window (popup content is also in a shadow root, host <code>#popHost</code>)</h2><div id="hWindow"></div></div>
+<div class="box"><h2>11. Web Page Scroll</h2>
+  <div style="height:1400px;border-left:3px dashed #e1e4e8;margin:10px 0 10px 20px;padding-left:10px;color:#6b7280">Scroll down, the target is about 1400px below.</div>
+  <div id="hScroll"></div></div>
+</main>
+<div id="log"><div>Event log</div></div>
+
+<script>
+  function log(m){var b=document.getElementById('log'),d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+'  '+m;b.insertBefore(d,b.children[1]||null)}
+  var CSS='<style>:host{display:block}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}label{min-width:110px}'
+   +'input[type=text],select{padding:5px 8px;border:1px solid #c9ced6;border-radius:4px;min-width:220px;font:inherit}'
+   +'button{padding:6px 14px;border:1px solid #2f5fd0;background:#2f5fd0;color:#fff;border-radius:4px;font:inherit;cursor:pointer}'
+   +'table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e4e8;padding:5px 8px;text-align:left}th{background:#eef2fb}'
+   +'.card{border:1px solid #e1e4e8;border-radius:8px;padding:12px;background:#eef2fb;max-width:360px}</style>';
+  function mk(host,html){var r=(typeof host==='string'?document.getElementById(host):host).attachShadow({mode:'open'});r.innerHTML=CSS+html;return r}
+
+  /* 1 */
+  var r1=mk('hClick','<div class="row"><button id="btnApprove" name="approve">Approve</button><button id="btnReject" name="reject">Reject</button>'
+    +'<span>Last click: <b id="clickOut">-</b></span></div>');
+  ['btnApprove','btnReject'].forEach(function(id){r1.getElementById(id).onclick=function(){
+    r1.getElementById('clickOut').textContent=this.textContent;log('clicked '+this.textContent)}});
+
+  /* 2 */
+  var r2=mk('hSet','<div class="row"><label>First name</label><input type="text" id="firstName" name="first_name"></div>'
+    +'<div class="row"><label>Last name</label><input type="text" id="lastName" name="last_name"></div>');
+  r2.querySelectorAll('input').forEach(function(i){i.oninput=function(){log(i.name+' = '+i.value)}});
+
+  /* 3 */
+  mk('hGet','<div class="row"><label>Invoice total</label><span id="invoiceTotal">1,250.00</span></div>'
+    +'<div class="row"><label>Reference</label><input type="text" id="refNo" name="reference" value="INV-2026-0042" readonly></div>');
+
+  /* 4 */
+  var r4=mk('hDrop','<div class="row"><label>Country</label><select id="country" name="country"><option value="">-- choose --</option>'
+    +'<option value="IN">India</option><option value="US">United States</option><option value="DE">Germany</option></select>'
+    +'<span>Chosen: <b id="countryOut">-</b></span></div>');
+  r4.getElementById('country').onchange=function(){r4.getElementById('countryOut').textContent=this.value;log('country = '+this.value)};
+
+  /* 5 */
+  var r5=mk('hImg','<img id="logoImg" alt="Company logo" width="48" height="48">');
+  (function(){var c=document.createElement('canvas');c.width=c.height=48;var x=c.getContext('2d');
+    x.fillStyle='#2f5fd0';x.fillRect(0,0,48,48);x.fillStyle='#fff';x.font='bold 26px Arial';x.fillText('A',14,34);
+    r5.getElementById('logoImg').src=c.toDataURL('image/png')})();
+
+  /* 6 */
+  var r6=mk('hUpload','<div class="row"><label>Attachment</label><input type="file" id="fileInput" name="attachment"><span>File: <b id="fileOut">-</b></span></div>');
+  r6.getElementById('fileInput').onchange=function(){
+    var n=this.files.length?this.files[0].name:'-';r6.getElementById('fileOut').textContent=n;log('file: '+n)};
+
+  /* 7 */
+  mk('hCapture','<div id="summaryCard" class="card"><b>Invoice INV-2026-0042</b><br>Vendor: Northwind Traders<br>Amount: 1,250.00<br>Status: Pending approval</div>'
+    +'<p><a id="docLink" href="https://example.com/terms" title="Payment terms document" data-version="3.2" onclick="return false">Payment terms</a></p>');
+
+  /* 8: nested host */
+  var r8=mk('hTable','<p>Outer shadow</p><div id="hInner"></div>');
+  mk(r8.getElementById('hInner'),'<table id="invoiceTable"><tr><th>Invoice</th><th>Vendor</th><th>Amount</th><th>Status</th></tr>'
+    +'<tr><td>INV-001</td><td>Northwind Traders</td><td>1,250.00</td><td>Pending</td></tr>'
+    +'<tr><td>INV-002</td><td>Contoso Ltd</td><td>980.50</td><td>Approved</td></tr>'
+    +'<tr><td>INV-003</td><td>Fabrikam Inc</td><td>4,100.00</td><td>Pending</td></tr>'
+    +'<tr><td>INV-004</td><td>Adventure Works</td><td>312.75</td><td>Rejected</td></tr></table>');
+
+  /* 9: iframe whose document uses a shadow root */
+  document.getElementById('frameSd').srcdoc='<!doctype html><body style="font:14px Segoe UI;margin:10px"><p>Payment frame</p><div id="sd-host"></div>'
+    +'<template id="t"><button id="payBtn" name="pay" style="padding:6px 14px;background:#2f5fd0;color:#fff;border:0;border-radius:4px">Pay now</button></template>'
+    +'<script>var s=document.getElementById("sd-host").attachShadow({mode:"open"});s.appendChild(document.getElementById("t").content);'
+    +'s.getElementById("payBtn").onclick=function(){this.textContent="Paid";parent.log("Pay clicked in frame shadow")}<\/script></body>';
+
+  /* 10: popup page content inside a shadow root */
+  var r10=mk('hWindow','<div class="row"><button id="openWindow" name="open_window">Open confirmation window</button><span>Popup result: <b id="popupOut">-</b></span></div>');
+  r10.getElementById('openWindow').onclick=function(){
+    var h='<!doctype html><title>Confirmation</title><body style="font:15px Segoe UI;padding:20px"><div id="popHost"></div>'
+      +'<template id="t"><h1>Confirm payment</h1><button id="popupConfirm" name="confirm">Confirm</button></template>'
+      +'<script>var s=document.getElementById("popHost").attachShadow({mode:"open"});s.appendChild(document.getElementById("t").content);'
+      +'s.getElementById("popupConfirm").onclick=function(){opener.popupDone();window.close()}<\/script></body>';
+    window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'confirmPopup','width=480,height=300');log('popup opened')};
+  function popupDone(){r10.getElementById('popupOut').textContent='Confirmed';log('popup confirmed')}
+
+  /* 11 */
+  mk('hScroll','<div id="footerTarget" class="card">Scroll target: you reached the bottom.</div>');
+</script>
+</body>
+</html>

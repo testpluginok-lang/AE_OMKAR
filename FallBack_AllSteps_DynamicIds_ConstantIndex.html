@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Steps: Dynamic Ids, Constant Index</title>
+<style>
+  body{margin:0;font:14px/1.45 "Segoe UI",Arial,sans-serif;color:#1b1f24;background:#f8f9fa}
+  header{background:#fff;border-bottom:1px solid #e1e4e8;padding:10px 16px}
+  header h1{font-size:16px;margin:0}
+  main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:14px}
+  section{background:#fff;border:1px solid #e1e4e8;border-radius:8px;padding:14px 16px}
+  h2{font-size:15px;margin:0 0 4px}
+  .hint{color:#6b7280;font-size:12px;margin:0 0 10px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  label{min-width:110px}
+  input[type=text],select{padding:5px 8px;border:1px solid #c9ced6;border-radius:4px;min-width:220px;font:inherit}
+  button{padding:6px 14px;border:1px solid #2f5fd0;background:#2f5fd0;color:#fff;border-radius:4px;font:inherit;cursor:pointer}
+  table{border-collapse:collapse;width:100%}th,td{border:1px solid #e1e4e8;padding:5px 8px;text-align:left}th{background:#eef2fb}
+  #log{position:fixed;right:12px;bottom:12px;width:300px;max-height:35vh;overflow:auto;pointer-events:none;background:#1b1f24;color:#e5e7eb;font:12px/1.4 Consolas,monospace;border-radius:6px;padding:8px 10px;z-index:6}
+  .spacer{height:1400px;border-left:3px dashed #e1e4e8;margin:10px 0 10px 20px;color:#6b7280;padding-left:10px}
+  code{background:#f1f3f5;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header><h1>All steps: dynamic identifiers, constant index</h1></header>
+<main>
+<section>
+  <h2>How to use</h2>
+  <p class="hint">Every element marked as test target gets a random <code>id</code> and <code>name</code> on every load, so Id and Name locators never match twice.
+  There are no stable test attributes. What stays constant is the tag, the visible text and the position, so use index locators such as <code>(//button)[2]</code>, <code>(//input[@type='text'])[1]</code>, <code>//table//tr[3]/td[2]</code>, <code>(//select)[1]</code>, <code>(//iframe)[1]</code>.
+  Click "Regenerate" to change all ids again without reloading.</p>
+  <div class="row"><button type="button" onclick="randomize()">Regenerate ids</button><button type="button" onclick="showIds()">Show current ids</button></div>
+  <div id="idsOut" class="hint"></div>
+</section>
+
+<section>
+  <h2>1. Web Click (3 buttons: index 1 Approve, 2 Reject, 3 Hold)</h2>
+  <div class="row">
+    <button type="button" data-dyn onclick="clk('Approve')">Approve</button>
+    <button type="button" data-dyn onclick="clk('Reject')">Reject</button>
+    <button type="button" data-dyn onclick="clk('Hold')">Hold</button>
+    <span>Last click: <b id="clickOut">-</b></span>
+  </div>
+</section>
+
+<section>
+  <h2>2. Web Set Value (text inputs 1 to 3)</h2>
+  <div class="row"><label>First name</label><input type="text" data-dyn oninput="log('input 1 = '+this.value)"></div>
+  <div class="row"><label>Last name</label><input type="text" data-dyn oninput="log('input 2 = '+this.value)"></div>
+  <div class="row"><label>Email</label><input type="text" data-dyn oninput="log('input 3 = '+this.value)"></div>
+</section>
+
+<section>
+  <h2>3. Web Get Value</h2>
+  <div class="row"><label>Invoice total</label><span data-dyn>1,250.00</span></div>
+  <div class="row"><label>Reference</label><input type="text" data-dyn value="INV-2026-0042" readonly></div>
+</section>
+
+<section>
+  <h2>4. Web Drop Down Selection</h2>
+  <div class="row"><label>Country</label>
+    <select data-dyn onchange="document.getElementById('countryOut').textContent=this.value;log('country = '+this.value)">
+      <option value="">-- choose --</option><option value="IN">India</option><option value="US">United States</option><option value="DE">Germany</option>
+    </select><span>Chosen: <b id="countryOut">-</b></span></div>
+</section>
+
+<section>
+  <h2>5. Web Download Image</h2>
+  <img data-dyn id="img0" alt="Company logo" width="48" height="48">
+</section>
+
+<section>
+  <h2>6. Advanced Web File Upload</h2>
+  <div class="row"><label>Attachment</label>
+    <input type="file" data-dyn onchange="document.getElementById('fileOut').textContent=this.files.length?this.files[0].name:'-';log('file: '+(this.files[0]?this.files[0].name:''))">
+    <span>File: <b id="fileOut">-</b></span></div>
+</section>
+
+<section>
+  <h2>7. Capture element and Get Element Attribute</h2>
+  <div data-dyn style="border:1px solid #e1e4e8;border-radius:8px;padding:12px;background:#eef2fb;max-width:360px">
+    <b>Invoice INV-2026-0042</b><br>Vendor: Northwind Traders<br>Amount: 1,250.00<br>Status: Pending approval</div>
+  <p><a data-dyn href="https://example.com/terms" title="Payment terms document" data-version="3.2" onclick="return false">Payment terms</a></p>
+</section>
+
+<section>
+  <h2>8. Web Loop Table / Iterate Table (header + 4 data rows, 4 columns)</h2>
+  <table data-dyn>
+    <tr><th>Invoice</th><th>Vendor</th><th>Amount</th><th>Status</th></tr>
+    <tr><td>INV-001</td><td>Northwind Traders</td><td>1,250.00</td><td>Pending</td></tr>
+    <tr><td>INV-002</td><td>Contoso Ltd</td><td>980.50</td><td>Approved</td></tr>
+    <tr><td>INV-003</td><td>Fabrikam Inc</td><td>4,100.00</td><td>Pending</td></tr>
+    <tr><td>INV-004</td><td>Adventure Works</td><td>312.75</td><td>Rejected</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>9. Web Switch Frame (iframe index 1; inner button id is random too)</h2>
+  <iframe data-dyn id="fr0" style="width:100%;height:110px;border:1px solid #e1e4e8;border-radius:6px"></iframe>
+</section>
+
+<section>
+  <h2>10. Web Switch Window</h2>
+  <div class="row"><button type="button" data-dyn onclick="openPopup()">Open confirmation window</button>
+    <span>Popup result: <b id="popupOut">-</b></span></div>
+</section>
+
+<section>
+  <h2>11. Web Page Scroll</h2>
+  <div class="spacer">Scroll down, the target is about 1400px below.</div>
+  <div data-dyn style="border:1px solid #e1e4e8;border-radius:8px;padding:12px;background:#eef2fb;max-width:360px">Scroll target: you reached the bottom.</div>
+</section>
+</main>
+<div id="log"><div>Event log</div></div>
+
+<script>
+  function rnd(){return Math.random().toString(36).slice(2,9)}
+  function log(m){var b=document.getElementById('log'),d=document.createElement('div');d.textContent=new Date().toLocaleTimeString()+'  '+m;b.insertBefore(d,b.children[1]||null)}
+  function clk(t){document.getElementById('clickOut').textContent=t;log('clicked '+t)}
+  function randomize(root){
+    (root||document).querySelectorAll('[data-dyn]').forEach(function(e){
+      e.id='i_'+rnd();
+      if(e.tagName!=='SPAN'&&e.tagName!=='DIV'&&e.tagName!=='TABLE'&&e.tagName!=='A'&&e.tagName!=='IMG')e.setAttribute('name','n_'+rnd());
+    });
+  }
+  function showIds(){
+    var o=[];document.querySelectorAll('[data-dyn]').forEach(function(e,i){if(i<5)o.push(e.tagName.toLowerCase()+'#'+e.id)});
+    document.getElementById('idsOut').textContent=o.join('   ')+'   ...';
+  }
+  /* image drawn on a canvas so it can be downloaded as a data URL */
+  (function(){var c=document.createElement('canvas');c.width=c.height=48;var x=c.getContext('2d');
+    x.fillStyle='#2f5fd0';x.fillRect(0,0,48,48);x.fillStyle='#fff';x.font='bold 26px Arial';x.fillText('A',14,34);
+    document.getElementById('img0').src=c.toDataURL('image/png')})();
+  /* frame */
+  document.getElementById('fr0').srcdoc='<body style="font:14px Segoe UI;margin:10px"><p>Payment frame</p>'
+    +'<button data-dyn style="padding:6px 14px;background:#2f5fd0;color:#fff;border:0;border-radius:4px" onclick="this.textContent=\'Paid\';parent.log(\'Pay clicked in frame\')">Pay now</button>'
+    +'<script>document.querySelectorAll("[data-dyn]").forEach(function(e){e.id="p_"+Math.random().toString(36).slice(2,9);e.name="n_"+Math.random().toString(36).slice(2,9)})<\/script></body>';
+  /* window */
+  function openPopup(){
+    var h='<!doctype html><title>Confirmation</title><body style="font:15px Segoe UI;padding:20px"><h1>Confirm payment</h1>'
+      +'<button id="c_'+rnd()+'" name="n_'+rnd()+'" onclick="opener.popupDone();window.close()">Confirm</button></body>';
+    window.open(URL.createObjectURL(new Blob([h],{type:'text/html'})),'confirmPopup','width=480,height=300');
+    log('popup opened');
+  }
+  function popupDone(){document.getElementById('popupOut').textContent='Confirmed';log('popup confirmed')}
+  randomize();
+</script>
+</body>
+</html>
